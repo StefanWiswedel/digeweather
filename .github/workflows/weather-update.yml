@@ -18,26 +18,27 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Update weather data
-        run: node .github/scripts/update-weather.js '${{ toJSON(github.event.client_payload) }}'
-
-      - name: Commit and push
+      # Apply the reading and push. If someone else pushed first (overlapping runs,
+      # e.g. when the station sends a backlog), start again from the latest data and
+      # re-apply the reading rather than merging, so the file never gets conflicted.
+      - name: Update weather data and push
+        env:
+          PAYLOAD: ${{ toJSON(github.event.client_payload) }}
+          TS: ${{ github.event.client_payload.ts }}
         run: |
           git config user.name "Weather Bot"
           git config user.email "weather-bot@users.noreply.github.com"
-          git add data/weather.json
-          if ! git diff --staged --quiet; then
-            git commit -m "Weather update ${{ github.event.client_payload.ts }}"
-            # GitHub occasionally returns a server error on push; retry a few times.
-            # If it still fails, skip this one reading (the next arrives in a minute)
-            # instead of failing the run and sending an email.
-            for i in 1 2 3 4 5; do
-              git push && exit 0
-              sleep $((i * 2))
-              git pull --rebase --quiet || true
-            done
-            echo "::warning::Could not save reading after 5 tries; skipped."
-          fi
+          for i in 1 2 3 4 5 6; do
+            node .github/scripts/update-weather.js "$PAYLOAD"
+            git add data/weather.json
+            if git diff --staged --quiet; then exit 0; fi
+            git commit -q -m "Weather update $TS"
+            git push -q && exit 0
+            sleep $((i * 2))
+            git fetch -q origin main && git reset -q --hard origin/main
+          done
+          echo "::warning::Could not save reading $TS after 6 tries; skipped."
+          git fetch -q origin main && git reset -q --hard origin/main
 
       # ---- Car pre-conditioning on frosty weekday mornings ----
       - name: Frost check
