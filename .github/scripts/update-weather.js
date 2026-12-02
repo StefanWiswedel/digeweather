@@ -180,6 +180,23 @@ function main() {
   // Build new entry
   const entry = buildEntry(payload);
 
+  // Readings can arrive late or twice (the station sends a backlog after an outage,
+  // and overlapping runs may retry). Ignore duplicates; slot late readings into
+  // history in time order without touching "current" or the hourly aggregates.
+  if (data.history.some(h => h.timestamp === entry.timestamp)) {
+    console.log('Already have reading', entry.timestamp, '- nothing to do');
+    return;
+  }
+  const lastTs = data.history.length > 0 ? data.history[data.history.length - 1].timestamp : '';
+  if (lastTs && entry.timestamp < lastTs) {
+    data.history.push(entry);
+    data.history.sort((a, b) => (a.timestamp < b.timestamp ? -1 : a.timestamp > b.timestamp ? 1 : 0));
+    if (data.history.length > MAX_HISTORY) data.history = data.history.slice(-MAX_HISTORY);
+    fs.writeFileSync(dataPath, JSON.stringify(data));
+    console.log('Late reading', entry.timestamp, 'inserted into history (latest is', lastTs + ')');
+    return;
+  }
+
   // Update current
   data.current = entry;
 
