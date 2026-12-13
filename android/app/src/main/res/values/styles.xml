@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="AppTheme" parent="android:Theme.Material.NoActionBar" />
-    <color name="widget_bg">#CC1E2429</color>
-    <color name="label">#B3FFFFFF</color>
+    <style name="AppTheme" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/app_bg</item>
+        <item name="android:statusBarColor">@color/app_bg</item>
+        <item name="android:navigationBarColor">@color/app_bg</item>
+    </style>
+    <color name="app_bg">#1A1714</color>
+    <color name="widget_bg">#E6211E19</color>
+    <color name="label">#A89F93</color>
 </resources>
