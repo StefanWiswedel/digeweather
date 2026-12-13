@@ -14,7 +14,7 @@ import kotlin.concurrent.thread
 
 const val ACTION_REFRESH = "com.digeweather.widget.REFRESH"
 
-private const val COLOR_TEXT = Color.WHITE
+private const val COLOR_TEXT = 0xFFEDE6DB.toInt()
 private const val COLOR_STALE = 0xFFFFB74D.toInt() // amber
 private val HHMM = DateTimeFormatter.ofPattern("HH:mm")
 
@@ -82,31 +82,7 @@ abstract class BaseWidget : AppWidgetProvider() {
         )
 
         /** Fetches fresh data and redraws every widget. Blocking. Returns true on success. */
-        fun refreshNow(ctx: Context): Boolean {
-            val ok = try {
-                Cache.save(ctx, Weather.fetch())
-                true
-            } catch (e: Exception) {
-                false
-            }
-            try {
-                val json = fetchJson("car.json")
-                Cache.saveCarJson(ctx, json)
-                LowBattery.check(ctx, CarStatus.parse(json))
-            } catch (e: Exception) {
-                // car.json missing or offline: keep last known value
-            }
-            try {
-                val p = fetchJson("preheat.json")
-                ctx.getSharedPreferences("preheat", Context.MODE_PRIVATE).edit()
-                    .putString("last", p.toString()).apply()
-                PreheatNotify.check(ctx, p)
-            } catch (e: Exception) {
-                // no pre-heat has happened yet
-            }
-            drawAll(ctx)
-            return ok
-        }
+        fun refreshNow(ctx: Context): Boolean = Repo.fetchAll(ctx).weather != null
 
         fun drawAll(ctx: Context) {
             val mgr = AppWidgetManager.getInstance(ctx)
