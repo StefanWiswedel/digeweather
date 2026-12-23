@@ -1,1 +1,1 @@
-{"timestamp": "2026-12-23T09:24:44Z", "batteryLevel": 81, "range": 217, "plugged": false, "charging": false, "chargingRemainingMinutes": 10, "climate": {"status": "off", "outsideTemp": null, "insideTemp": null, "minBattery": 20.0, "updated": "2026-12-23T05:01:24Z"}, "extrasFetched": true}
+{"timestamp": "2026-12-23T09:59:09Z", "batteryLevel": 79, "range": 213, "plugged": false, "charging": false, "chargingRemainingMinutes": 10, "climate": {"status": "off", "outsideTemp": null, "insideTemp": null, "minBattery": 20.0, "updated": "2026-12-23T05:01:24Z"}, "extrasFetched": true}
